@@ -53,7 +53,50 @@
             max-width: 260px;
             z-index: 10;
             border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: padding 0.3s ease;
         }
+
+        /* 패널 헤더: 클릭하면 설명이 접히고 펼쳐짐 */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            gap: 10px;
+        }
+        .panel-header h1 { margin: 0; }
+        #panel-toggle {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: #eaf1fb;
+            color: #1a73e8;
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform 0.3s ease, background 0.2s ease;
+        }
+        #panel-toggle:hover { background: #d6e4fb; }
+
+        /* 접힌 상태 */
+        .panel-body {
+            overflow: hidden;
+            max-height: 400px;
+            opacity: 1;
+            transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
+            margin-top: 4px;
+        }
+        .ui-panel.collapsed { padding: 14px 20px; }
+        .ui-panel.collapsed .panel-body {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .ui-panel.collapsed #panel-toggle { transform: rotate(180deg); }
 
         h1 { margin: 0 0 12px 0; font-size: 1.2rem; color: #1a73e8; }
         p { margin: 8px 0; font-size: 0.9rem; line-height: 1.6; color: #444; }
@@ -154,11 +197,16 @@
         <h2 style="margin:0; font-size: 1.5rem; letter-spacing: -1px;">🎲 탐구 주사위</h2>
     </div>
 
-    <div class="ui-panel">
-        <h1>🔍 탐구 과제</h1>
-        <p>1. 주사위를 이리저리 굴려보세요.</p>
-        <p>2. 각 면의 숫자와 기호 사이의 <b>숨겨진 규칙</b>을 찾아봅시다.</p>
-        <p>3. <b>가려진 면</b>에 들어갈 내용은 무엇일까요? 추론 후 버튼을 눌러 확인하세요!</p>
+    <div class="ui-panel" id="ui-panel">
+        <div class="panel-header" id="panel-header">
+            <h1>🔍 탐구 과제</h1>
+            <button id="panel-toggle" aria-label="설명 접기/펼치기" aria-expanded="true">▲</button>
+        </div>
+        <div class="panel-body" id="panel-body">
+            <p>1. 주사위를 이리저리 굴려보세요.</p>
+            <p>2. 각 면의 숫자와 기호 사이의 <b>숨겨진 규칙</b>을 찾아봅시다.</p>
+            <p>3. <b>가려진 면</b>에 들어갈 내용은 무엇일까요? 추론 후 버튼을 눌러 확인하세요!</p>
+        </div>
     </div>
 
     <button id="reveal-btn">
@@ -319,9 +367,29 @@
                 if (e.key === 'Enter') checkMathAnswer();
             });
 
+            setupPanelToggle();
             setupInteractions();
-            
+
             animate();
+        }
+
+        // 설명 박스 접기/펼치기
+        function setupPanelToggle() {
+            const panel = document.getElementById('ui-panel');
+            const header = document.getElementById('panel-header');
+            const toggleBtn = document.getElementById('panel-toggle');
+
+            const setState = (collapsed) => {
+                panel.classList.toggle('collapsed', collapsed);
+                toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+            };
+
+            // 화면이 좁은 폰에서는 큐브를 가리지 않도록 접힌 상태로 시작
+            if (window.innerWidth <= 600) setState(true);
+
+            header.addEventListener('click', () => {
+                setState(!panel.classList.contains('collapsed'));
+            });
         }
 
         function toggleReveal() {
